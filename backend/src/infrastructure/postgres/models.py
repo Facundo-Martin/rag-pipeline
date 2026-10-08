@@ -10,6 +10,6 @@ from it) wherever the full schema is needed: Alembic config, tests, etc.
 # pylint: disable=unused-import
 
 from src.infrastructure.postgres.base import Base
-from src.modules import ingestion, users  # noqa: F401
+from src.modules import ingestion, users, vectorization  # noqa: F401
 
 __all__ = ["Base"]
