@@ -1,3 +1,5 @@
+"""Liveness and readiness probe endpoints."""
+
 import structlog
 from fastapi import APIRouter, Response, status
 from sqlalchemy import text
@@ -12,6 +14,7 @@ health_router = APIRouter()
 
 @health_router.get("/health", summary="Liveness probe")
 async def check_health() -> dict[str, str]:
+    """Returns 200 as long as the process is running."""
     logger.info("Health probe check succeeded")
     return {"status": "healthy"}
 

@@ -1,3 +1,5 @@
+"""Custom HTTP middleware for request logging and correlation IDs."""
+
 import time
 import uuid
 

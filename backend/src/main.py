@@ -1,3 +1,5 @@
+"""FastAPI application entry point and factory."""
+
 from contextlib import asynccontextmanager
 
 import structlog

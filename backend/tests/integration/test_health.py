@@ -1,4 +1,4 @@
-# tests/integration/test_health.py
+"""Integration tests for the health and readiness endpoints."""
 
 from fastapi.testclient import TestClient
 

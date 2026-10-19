@@ -1,3 +1,5 @@
+"""Unit tests for the global exception handlers."""
+
 import logging
 
 import pytest
@@ -50,11 +52,13 @@ def test_app() -> FastAPI:
 
 @pytest.fixture
 def client(test_app: FastAPI) -> TestClient:
+    """Returns a TestClient that does not re-raise server-side exceptions."""
     # raise_server_exceptions=False prevents TestClient from re-raising 500s during tests
     return TestClient(test_app, raise_server_exceptions=False)
 
 
 def test_bad_request_exception(client: TestClient):
+    """A domain BadRequestException maps to HTTP 400 with details."""
     response = client.get("/test-400")
     assert response.status_code == 400
     assert response.json() == {
@@ -66,6 +70,7 @@ def test_bad_request_exception(client: TestClient):
 
 
 def test_unauthorized_exception(client: TestClient):
+    """An UnauthorizedException maps to HTTP 401."""
     response = client.get("/test-401")
     assert response.status_code == 401
     assert response.json() == {
@@ -77,6 +82,7 @@ def test_unauthorized_exception(client: TestClient):
 
 
 def test_forbidden_exception(client: TestClient):
+    """A ForbiddenException maps to HTTP 403."""
     response = client.get("/test-403")
     assert response.status_code == 403
     assert response.json() == {
@@ -88,6 +94,7 @@ def test_forbidden_exception(client: TestClient):
 
 
 def test_not_found_exception(client: TestClient):
+    """A NotFoundException maps to HTTP 404."""
     response = client.get("/test-404")
     assert response.status_code == 404
     assert response.json() == {

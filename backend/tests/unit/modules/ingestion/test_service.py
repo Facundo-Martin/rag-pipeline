@@ -36,6 +36,7 @@ class FakeArxivRepository(AbstractArxivRepository):
 
 @pytest.fixture
 def sample_dtos():
+    """Builds a sample ArXiv paper and parsed document pair."""
     paper = ArxivPaper(
         entry_id="2405.12345v1",
         title="Test Paper",
