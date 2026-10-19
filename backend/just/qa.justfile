@@ -9,6 +9,10 @@ test:
 lint:
     uv run ruff check .
 
+# Deep-lint the application and test code with pylint
+pylint:
+    uv run pylint src tests
+
 # Format the codebase
 format:
     uv run ruff check --fix .
