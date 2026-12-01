@@ -104,3 +104,34 @@ nav:
     - API reference: reference/api.md
     - CLI & dev commands: reference/cli-and-dev-commands.md
     - Python tooling & stats: reference/python-tooling.md
+
+markdown_extensions:
+  - pymdownx.critic
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.emoji:
+      emoji_index: !!python/name:zensical.extensions.emoji.twemoji
+      emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
+  - admonition
+  - pymdownx.details
+  - attr_list
+  # Required by mkdocstrings under Zensical: mkdocs-autorefs is normally
+  # auto-registered by MkDocs as a plugin, but Zensical's preliminary
+  # mkdocstrings integration expects it as a markdown extension.
+  - mkdocs_autorefs._internal.references:AutorefsExtension
+
+# extra_css:
+#   - stylesheets/extra.css
+
+extra:
+  # Hide the "Made with Zensical" footer credit. Zensical's
+  # partials/copyright.html gates it on this flag (same convention as
+  # Material for MkDocs).
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Facundo-Martin/rag-pipeline

@@ -1,6 +1,13 @@
 {
   "python-envs.defaultEnvManager": "ms-python.python:venv",
 
+  // Zensical/MkDocs Python-specific YAML tags
+  "yaml.customTags": [
+    "tag:yaml.org,2002:python/name:zensical.extensions.emoji.twemoji",
+    "tag:yaml.org,2002:python/name:zensical.extensions.emoji.to_svg",
+    "tag:yaml.org,2002:python/object/apply:pymdownx.slugs.slugify mapping"
+  ],
+
   // Python Path Resolution (tells Pylance/Intellisense where the code is)
   "python.analysis.extraPaths": ["${workspaceFolder}/backend"],
 
