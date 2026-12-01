@@ -13,15 +13,14 @@ dependencies = [
     "docling>=2.126.0",
     "fastapi[standard]>=0.141.1",
     "gunicorn>=26.2.0",
-    "mkdocs<2.0.0",
-    "mkdocs-awesome-pages-plugin>=2.10.1",
-    "mkdocs-material>=9.7.7",
+    "mkdocs-autorefs>=1.4.5",
     "prefect>=3.8.5",
     "pydantic>=2.13.4",
     "pydantic-settings>=2.15.0",
     "sqlalchemy[asyncio]>=2.0.52",
     "structlog>=26.1.0",
     "uvicorn-worker>=0.4.0",
+    "zensical>=0.1.4",
 ]
 
 [tool.fastapi]
