@@ -10,7 +10,47 @@ theme:
     - navigation.tabs
 
 nav:
-  - Tutorials: []
-  - Concepts: []
-  - Guides: []
-  - Reference: []
+  - Tutorials:
+    - Tutorials: tutorials/index.md
+    - Getting started: tutorials/getting-started.md
+    - Running scripts: tutorials/running-scripts.md
+    - Build your first endpoint: tutorials/first-endpoint.md
+    - Write and run your first test: tutorials/first-test.md
+    - Indexing pipeline walkthrough: tutorials/indexing-pipeline.md
+  - Concepts:
+    - Concepts: concepts/index.md
+    - Backend / codebase:
+      - Architecture: concepts/backend/architecture.md
+      - Design patterns: concepts/backend/design-patterns.md
+      - Testing strategy: concepts/backend/testing-strategy.md
+      - Continuous development: concepts/backend/continuous-development.md
+      - Deployment: concepts/backend/deployment.md
+      - Observability: concepts/backend/observability.md
+    - RAG:
+      - RAG architecture: concepts/rag/architecture.md
+      - Ingestion & document preparation: concepts/rag/ingestion-and-document-preparation.md
+      - Vectorization & retrieval: concepts/rag/vectorization-and-retrieval.md
+  - Guides:
+    - Guides: guides/index.md
+    - Day-to-day development:
+      - Develop a new feature: guides/day-to-day/develop-feature.md
+      - Develop DB models with SQLAlchemy: guides/day-to-day/db-models-and-migrations.md
+      - Testing recipes: guides/day-to-day/testing-recipes.md
+      - Add or update documentation: guides/day-to-day/add-or-update-docs.md
+      - Troubleshooting: guides/day-to-day/troubleshooting.md
+    - Engineering blueprints:
+      - Setup a production FastAPI backend: guides/blueprints/fastapi-backend.md
+      - Add database persistence: guides/blueprints/database-persistence.md
+      - Implement the ETL / ingestion pipeline: guides/blueprints/etl-ingestion.md
+      - Implement the vectorization pipeline: guides/blueprints/vectorization.md
+      - Setup dev tools and scripts: guides/blueprints/dev-tools-and-scripts.md
+      - Setup the CI/CD pipeline: guides/blueprints/ci-cd.md
+      - Implement the Diátaxis documentation framework: guides/blueprints/diataxis-docs.md
+  - Reference:
+    - Reference: reference/index.md
+    - RAG configurations: reference/rag-configuration.md
+    - Ingestion pipeline specs: reference/ingestion-pipeline.md
+    - Data models & schemas: reference/data-models-and-schemas.md
+    - API reference: reference/api.md
+    - CLI & dev commands: reference/cli-and-dev-commands.md
+    - Python tooling & stats: reference/python-tooling.md
