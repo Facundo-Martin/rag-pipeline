@@ -6,3 +6,11 @@ edit_uri: edit/main/backend/docs/
 
 theme:
   variant: modern
+  features:
+    - navigation.tabs
+
+nav:
+  - Tutorials: []
+  - Concepts: []
+  - Guides: []
+  - Reference: []
