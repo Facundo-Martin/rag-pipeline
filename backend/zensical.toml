@@ -4,6 +4,7 @@ site_url = "https://facundo-martin.github.io/rag-pipeline/"
 repo_name = "Facundo-Martin/rag-pipeline"
 repo_url = "https://github.com/Facundo-Martin/rag-pipeline"
 edit_uri = "edit/main/backend/docs/"
+extra_css = ["stylesheets/extra.css"]
 
 nav = [
   { Tutorials = [
