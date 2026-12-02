@@ -3,13 +3,14 @@
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
-from uuid import UUID
+from typing import Any, cast
 
 import structlog
 from sqlalchemy import select, update
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.modules.vectorization.models import VectorizationJob
+from src.modules.vectorization.models import JobStatus, VectorizationJob
 
 logger = structlog.get_logger(__name__)
 
@@ -33,7 +34,7 @@ class AbstractVectorizationRepository(ABC):
     @abstractmethod
     async def renew_lease(
         self,
-        job_id: UUID,
+        job_id: int,
         worker_id: str,
         extension: timedelta = DEFAULT_LEASE_DURATION,
     ) -> bool:
@@ -46,14 +47,14 @@ class AbstractVectorizationRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def mark_succeeded(self, job_id: UUID) -> None:
+    async def mark_succeeded(self, job_id: int) -> None:
         """Marks a job as complete once all vectors are committed to Qdrant."""
         raise NotImplementedError
 
     @abstractmethod
     async def mark_failed(
         self,
-        job_id: UUID,
+        job_id: int,
         error_category: str,
         error_detail: dict,
         retryable: bool,
@@ -98,7 +99,7 @@ class SqlAlchemyVectorizationRepository(AbstractVectorizationRepository):
         # 2. Transition state and set leases within the transaction
         for job in jobs:
             queue_age_seconds = (now - job.created_at).total_seconds()
-            job.status = "PROCESSING"
+            job.status = JobStatus.PROCESSING
             job.worker_id = worker_id
             job.claimed_at = now
             job.heartbeat_at = now
@@ -120,7 +121,7 @@ class SqlAlchemyVectorizationRepository(AbstractVectorizationRepository):
 
     async def renew_lease(
         self,
-        job_id: UUID,
+        job_id: int,
         worker_id: str,
         extension: timedelta = DEFAULT_LEASE_DURATION,
     ) -> bool:
@@ -137,7 +138,7 @@ class SqlAlchemyVectorizationRepository(AbstractVectorizationRepository):
                 lease_until=now + extension,
             )
         )
-        result = await self._session.execute(stmt)
+        result = cast(CursorResult[Any], await self._session.execute(stmt))
         await self._session.commit()
         return result.rowcount > 0
 
@@ -158,7 +159,7 @@ class SqlAlchemyVectorizationRepository(AbstractVectorizationRepository):
                 error_detail={"reclaimed_at": now.isoformat()},
             )
         )
-        result = await self._session.execute(stmt)
+        result = cast(CursorResult[Any], await self._session.execute(stmt))
         reclaimed_count = result.rowcount
         await self._session.commit()
 
@@ -167,7 +168,7 @@ class SqlAlchemyVectorizationRepository(AbstractVectorizationRepository):
 
         return reclaimed_count
 
-    async def mark_succeeded(self, job_id: UUID) -> None:
+    async def mark_succeeded(self, job_id: int) -> None:
         now = datetime.now(UTC)
         stmt = (
             update(VectorizationJob)
@@ -185,7 +186,7 @@ class SqlAlchemyVectorizationRepository(AbstractVectorizationRepository):
 
     async def mark_failed(
         self,
-        job_id: UUID,
+        job_id: int,
         error_category: str,
         error_detail: dict,
         retryable: bool,
