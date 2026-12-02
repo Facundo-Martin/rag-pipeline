@@ -48,7 +48,8 @@ repo = "local"
 [[repos.hooks]]
 id = "mypy"
 name = "mypy"
-entry = "uv run mypy ."
+# Scope mypy to source dirs so generated Zensical "site/" is not type-checked.
+entry = "uv run mypy src tests docs/_diagrams"
 language = "system"
 types = ["python"]
 pass_filenames = false
