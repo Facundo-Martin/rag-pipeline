@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - "backend/docs/**"
-      - "backend/mkdocs.yml"
+      - "backend/zensical.toml"
       - "backend/pyproject.toml"
       - "backend/.python-version"
       - "backend/uv.lock"
