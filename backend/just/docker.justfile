@@ -8,8 +8,8 @@ default:
 dev:
     @echo "Starting Docker infrastructure in the background..."
     docker compose -f docker/docker-compose.yml up --build -d
-    @echo "Starting MkDocs documentation server..."
-    uv run mkdocs serve || uv run mkdocs serve -a localhost:8001 || uv run mkdocs serve -a localhost:8002
+    @echo "Starting Zensical documentation server..."
+    just docs::serve
 
 # Start containers in background (detached)
 dev-d:

@@ -57,7 +57,7 @@ async def test_register_user_success():
     persisted_user = await repo.get_by_email("test@example.com")
     assert persisted_user is not None
     assert persisted_user.id == user.id
-    # Ensure password was hashed (argon2 hash is different each time, so just check it's not plaintext)
+    # Ensure password was hashed (argon2 output differs per call), not stored in plaintext.
     assert persisted_user.hashed_password != "SecurePass123"
     assert persisted_user.hashed_password.startswith("$argon2")  # argon2 hash format
 

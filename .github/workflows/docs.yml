@@ -4,42 +4,70 @@ on:
   push:
     branches:
       - main
-    # Only trigger the deployment if files in the docs folder or mkdocs config change
     paths:
-      - "docs/**"
-      - "mkdocs.yml"
-      - "docs/_diagrams/**"
+      - "backend/docs/**"
+      - "backend/zensical.toml"
+      - "backend/pyproject.toml"
+      - "backend/.python-version"
+      - "backend/uv.lock"
       - ".github/workflows/docs.yml"
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+defaults:
+  run:
+    working-directory: backend
 
 jobs:
   deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install uv
         uses: astral-sh/setup-uv@v3
         with:
           enable-cache: true
-          cache-dependency-glob: "uv.lock"
+          cache-dependency-glob: "backend/uv.lock"
+
+      - name: Install just
+        uses: extractions/setup-just@v2
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
-          python-version-file: ".python-version"
+          python-version-file: "backend/.python-version"
 
       - name: Install dependencies
-        run: uv sync --all-extras --dev
+        run: uv sync --frozen --all-extras --dev
 
       - name: Generate architecture diagrams
         run: |
           sudo apt-get update && sudo apt-get install -y graphviz
           just docs::diagrams
 
+      - name: Build documentation
+        run: uv run zensical build --strict --clean
+
+      - name: Upload documentation artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: backend/site
+
       - name: Deploy to GitHub Pages
-        run: uv run mkdocs gh-deploy --force
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,3 +1,5 @@
+"""Aggregates all v1 API routers."""
+
 from fastapi import APIRouter
 
 from src.api.v1.health import health_router

@@ -13,3 +13,6 @@ __pycache__/
 
 # Env files
 .env
+
+# Zensical documentation build output
+site/

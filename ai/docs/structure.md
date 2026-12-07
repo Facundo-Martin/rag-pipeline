@@ -1,0 +1,54 @@
+# Documentation structure
+
+```text
+backend/docs/
+  index.md
+  assets/
+    logo.png
+  overrides/
+    .gitkeep
+  tutorials/
+    index.md
+    getting-started.md
+    running-scripts.md
+    first-endpoint.md
+    first-test.md
+    indexing-pipeline.md
+  concepts/
+    index.md
+    backend/
+      architecture.md
+      design-patterns.md
+      testing-strategy.md
+      continuous-development.md
+      deployment.md
+      observability.md
+    rag/
+      architecture.md
+      ingestion-and-document-preparation.md
+      vectorization-and-retrieval.md
+  guides/
+    index.md
+    day-to-day/
+      develop-feature.md
+      db-models-and-migrations.md
+      testing-recipes.md
+      add-or-update-docs.md
+      troubleshooting.md
+    blueprints/
+      fastapi-backend.md
+      database-persistence.md
+      etl-ingestion.md
+      vectorization.md
+      dev-tools-and-scripts.md
+      ci-cd.md
+      diataxis-docs.md
+  reference/
+    index.md
+    rag-configuration.md
+    ingestion-pipeline.md
+    data-models-and-schemas.md
+    api.md
+    cli-and-dev-commands.md
+    python-tooling.md
+```

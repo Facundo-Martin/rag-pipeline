@@ -140,11 +140,11 @@ To push to DB, refer to the makefile
 ```makefile
 # Generate a new migration script (Usage: make db-migrate msg="added users table")
 db-migrate:
-      uv run alembic -c pyproject.toml revision --autogenerate -m "$(msg)"
+      uv run alembic revision --autogenerate -m "$(msg)"
 
 # Apply all pending migrations to the database
 db-upgrade:
-      uv run alembic -c pyproject.toml upgrade head
+      uv run alembic upgrade head
 ```
 
 ### DB

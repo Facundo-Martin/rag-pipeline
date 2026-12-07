@@ -1,5 +1,7 @@
 """End-to-End API tests for the Users domain."""
 
+from uuid import uuid4
+
 import pytest
 from httpx import ASGITransport, AsyncClient
 
@@ -74,8 +76,6 @@ async def test_create_user_weak_password_returns_422():
 @pytest.mark.usefixtures("override_user_repository")
 async def test_get_user_not_found_returns_404():
     """Test that fetching a non-existent user returns 404."""
-    from uuid import uuid4
-
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         nonexistent_id = uuid4()
         response = await client.get(f"/api/v1/users/{nonexistent_id}")

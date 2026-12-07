@@ -1,0 +1,128 @@
+[project]
+site_name = "RAG Pipeline"
+site_url = "https://facundo-martin.github.io/rag-pipeline/"
+repo_name = "Facundo-Martin/rag-pipeline"
+repo_url = "https://github.com/Facundo-Martin/rag-pipeline"
+edit_uri = "edit/main/backend/docs/"
+extra_css = ["stylesheets/extra.css"]
+
+nav = [
+  { Tutorials = [
+      { Tutorials = "tutorials/index.md" },
+      { "Getting started" = "tutorials/getting-started.md" },
+      { "Running scripts" = "tutorials/running-scripts.md" },
+      { "Build your first endpoint" = "tutorials/first-endpoint.md" },
+      { "Write and run your first test" = "tutorials/first-test.md" },
+      { "Indexing pipeline walkthrough" = "tutorials/indexing-pipeline.md" },
+  ] },
+  { Concepts = [
+      { Concepts = "concepts/index.md" },
+      { Backend = [
+          { Architecture = "concepts/backend/architecture.md" },
+          { "Design patterns" = "concepts/backend/design-patterns.md" },
+          { "Testing strategy" = "concepts/backend/testing-strategy.md" },
+          { "Continuous development" = "concepts/backend/continuous-development.md" },
+          { Deployment = "concepts/backend/deployment.md" },
+          { Observability = "concepts/backend/observability.md" },
+      ] },
+      { RAG = [
+          { "RAG architecture" = "concepts/rag/architecture.md" },
+          { "Ingestion & document preparation" = "concepts/rag/ingestion-and-document-preparation.md" },
+          { "Vectorization & retrieval" = "concepts/rag/vectorization-and-retrieval.md" },
+      ] },
+  ] },
+  { Guides = [
+      { Guides = "guides/index.md" },
+      { Development = [
+          { "Develop a new feature" = "guides/day-to-day/develop-feature.md" },
+          { "Develop DB models with SQLAlchemy" = "guides/day-to-day/db-models-and-migrations.md" },
+          { "Testing recipes" = "guides/day-to-day/testing-recipes.md" },
+          { "Add or update documentation" = "guides/day-to-day/add-or-update-docs.md" },
+          { Troubleshooting = "guides/day-to-day/troubleshooting.md" },
+      ] },
+      { Blueprints = [
+          { "Setup a production FastAPI backend" = "guides/blueprints/fastapi-backend.md" },
+          { "Add database persistence" = "guides/blueprints/database-persistence.md" },
+          { "Implement the ETL / ingestion pipeline" = "guides/blueprints/etl-ingestion.md" },
+          { "Implement the vectorization pipeline" = "guides/blueprints/vectorization.md" },
+          { "Setup dev tools and scripts" = "guides/blueprints/dev-tools-and-scripts.md" },
+          { "Setup the CI/CD pipeline" = "guides/blueprints/ci-cd.md" },
+          { "Implement the Diátaxis documentation framework" = "guides/blueprints/diataxis-docs.md" },
+      ] },
+  ] },
+  { Reference = [
+      { Reference = "reference/index.md" },
+      { "CLI & dev commands" = "reference/cli-and-dev-commands.md" },
+      { "Python tooling & stats" = "reference/python-tooling.md" },
+      { "API reference" = "reference/api.md" },
+      { "Data models & schemas" = "reference/data-models-and-schemas.md" },
+      { "Ingestion pipeline specs" = "reference/ingestion-pipeline.md" },
+      { "RAG configurations" = "reference/rag-configuration.md" },
+  ] },
+]
+
+[project.theme]
+variant = "modern"
+custom_dir = "docs/overrides"
+logo = "assets/logo.png"
+favicon = "assets/logo.png"
+language = "en"
+features = [
+  "content.tabs.link",
+  "content.code.annotate",
+  "content.code.copy",
+  "content.tooltips",
+  "announce.dismiss",
+  "navigation.footer",
+  "navigation.tabs",
+  "navigation.indexes",
+  "navigation.expand",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.instant.progress",
+  "navigation.path",
+  "navigation.top",
+  "navigation.tracking",
+  "search.suggest",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "deep orange"
+accent = "orange"
+toggle.icon = "material/brightness-7"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "deep orange"
+accent = "orange"
+toggle.icon = "material/brightness-4"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "deep orange"
+accent = "orange"
+toggle.icon = "material/brightness-auto"
+toggle.name = "Switch to system preference"
+
+[project.markdown_extensions]
+"pymdownx.critic" = {}
+"pymdownx.superfences" = {}
+"pymdownx.tabbed" = { alternate_style = true, slugify = { object = "pymdownx.slugs.slugify", kwds = { case = "lower" } } }
+"pymdownx.emoji" = { emoji_index = "zensical.extensions.emoji.twemoji", emoji_generator = "zensical.extensions.emoji.to_svg" }
+admonition = {}
+"pymdownx.details" = {}
+attr_list = {}
+"mkdocs_autorefs._internal.references:AutorefsExtension" = {}
+
+[project.extra]
+generator = false
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/Facundo-Martin/rag-pipeline"

@@ -1,0 +1,145 @@
+Project "ArXiv RAG Pipeline" {
+  database_type: 'PostgreSQL'
+  Note: 'Application data modeling covering Users, Ingestion, Vectorization, and RAG.'
+}
+
+// -----------------------------------------------------------------------------
+// TABLE GROUPS
+// -----------------------------------------------------------------------------
+
+TableGroup "Users & Auth" {
+  users
+  roles
+  user_roles
+}
+
+TableGroup "Document Ingestion" {
+  documents
+  authors
+  document_authors
+  ingestion_runs
+}
+
+TableGroup "Vector Processing" {
+  document_chunks
+}
+
+TableGroup "RAG Operations" {
+  chat_sessions
+  chat_messages
+  retrieval_logs
+}
+
+// -----------------------------------------------------------------------------
+// TABLES
+// -----------------------------------------------------------------------------
+
+// --- Users & Auth ---
+Table users [headercolor: #2563EB] {
+  id uuid [primary key]
+  email varchar [unique, not null]
+  hashed_password varchar [not null]
+  is_active boolean [default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table roles [headercolor: #2563EB] {
+  id uuid [primary key]
+  name varchar [unique, not null]
+}
+
+Table user_roles [headercolor: #2563EB] {
+  user_id uuid
+  role_id uuid
+  indexes {
+    (user_id, role_id) [pk]
+  }
+}
+
+// --- Document Ingestion ---
+Table documents [headercolor: #16A34A] {
+  id uuid [primary key]
+  arxiv_id varchar [unique, not null]
+  title varchar [not null]
+  abstract text
+  published_date date
+  pdf_url varchar
+  ingestion_status varchar [note: 'e.g., pending, parsed, failed']
+  created_at timestamp
+}
+
+Table authors [headercolor: #16A34A] {
+  id uuid [primary key]
+  name varchar [not null]
+}
+
+Table document_authors [headercolor: #16A34A] {
+  document_id uuid
+  author_id uuid
+  indexes {
+    (document_id, author_id) [pk]
+  }
+}
+
+Table ingestion_runs [headercolor: #16A34A] {
+  id uuid [primary key]
+  prefect_flow_run_id varchar [unique, note: 'Links to Prefect observability']
+  status varchar
+  started_at timestamp
+  completed_at timestamp
+}
+
+// --- Vector Processing ---
+Table document_chunks [headercolor: #9333EA] {
+  id uuid [primary key]
+  document_id uuid [not null]
+  chunk_index int [not null]
+  text_content text [not null]
+  token_count int
+  vector_db_id uuid [note: 'Reference to external Qdrant point ID']
+}
+
+// --- RAG Operations ---
+Table chat_sessions [headercolor: #EA580C] {
+  id uuid [primary key]
+  user_id uuid [not null]
+  title varchar
+  created_at timestamp
+}
+
+Table chat_messages [headercolor: #EA580C] {
+  id uuid [primary key]
+  session_id uuid [not null]
+  role varchar [note: 'user, assistant, system']
+  content text [not null]
+  created_at timestamp
+}
+
+Table retrieval_logs [headercolor: #EA580C] {
+  id uuid [primary key]
+  message_id uuid [not null]
+  chunk_id uuid [not null]
+  similarity_score float
+}
+
+// -----------------------------------------------------------------------------
+// RELATIONSHIPS
+// -----------------------------------------------------------------------------
+
+// Users & Auth
+Ref: users.id < user_roles.user_id [color: #2563EB]
+Ref: roles.id < user_roles.role_id [color: #2563EB]
+
+// Ingestion
+Ref: documents.id < document_authors.document_id [color: #16A34A]
+Ref: authors.id < document_authors.author_id [color: #16A34A]
+
+// Vectorization Links
+Ref: documents.id < document_chunks.document_id [color: #9333EA]
+
+// RAG Operations Links
+Ref: users.id < chat_sessions.user_id [color: #EA580C]
+Ref: chat_sessions.id < chat_messages.session_id [color: #EA580C]
+Ref: chat_messages.id < retrieval_logs.message_id [color: #EA580C]
+Ref: document_chunks.id < retrieval_logs.chunk_id [color: #EA580C]

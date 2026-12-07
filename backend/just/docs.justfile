@@ -3,14 +3,25 @@ set working-directory := ".."
 default:
     @just --list docs
 
-# Serve the MkDocs documentation site locally with live-reload
+# Serve the Zensical documentation site locally with live-reload
 serve:
-    uv run mkdocs serve || uv run mkdocs serve -a localhost:8001
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for address in localhost:8000 localhost:8001 localhost:8002; do
+      uv run zensical serve -a "$address" && exit 0
+      status=$?
+      if [ "$status" -ne 1 ]; then exit "$status"; fi
+    done
+    exit 1
 
-# Kill any process on port 8000 and serve MkDocs
+# Kill any process on port 8000 and serve Zensical
 serve-force:
     -lsof -ti:8000 | xargs kill -9
-    uv run mkdocs serve
+    uv run zensical serve
+
+# Build the documentation with warnings treated as errors
+build:
+    uv run zensical build --strict
 
 # Generate architecture diagrams
 diagrams:

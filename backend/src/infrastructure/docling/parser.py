@@ -101,6 +101,7 @@ if __name__ == "__main__":
     import urllib.request
 
     # Bypass macOS standard library SSL verification for this specific test
+    # pylint: disable=protected-access
     ssl._create_default_https_context = ssl._create_unverified_context  # type: ignore[assignment]
 
     test_url = "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"

@@ -12,7 +12,8 @@ from alembic import context
 # 1. Import your app settings
 from src.config import get_settings
 
-# 2. Import the model registry; importing it registers every slice's tables on Base.metadata
+# 2. Import the central model registry; this registers every slice's tables on
+#    Base.metadata (each slice re-exports its models via its __init__.py)
 from src.infrastructure.postgres.models import Base
 
 # This is the Alembic Config object

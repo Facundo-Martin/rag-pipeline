@@ -1,3 +1,5 @@
+"""Global FastAPI exception handlers mapping errors to JSON responses."""
+
 import logging
 from typing import Any, cast
 
@@ -195,7 +197,7 @@ async def integrity_exception_handler(request: Request, exc: Exception) -> JSONR
     )
 
 
-async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+async def unhandled_exception_handler(request: Request, _exc: Exception) -> JSONResponse:
     """
     Catch-all handler for unhandled internal exceptions.
     Logs the full traceback for debugging without exposing internal details to the client.

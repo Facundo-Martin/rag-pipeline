@@ -1,3 +1,5 @@
+"""Integration tests proving the per-test transaction rollback isolation."""
+
 import pytest
 from sqlalchemy import text
 

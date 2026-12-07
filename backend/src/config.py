@@ -1,3 +1,5 @@
+"""Application configuration loaded from environment variables."""
+
 from enum import Enum
 from functools import lru_cache
 from typing import Self
@@ -42,7 +44,7 @@ class Settings(BaseSettings):
 
     # Server settings
     host: str = Field(
-        default="0.0.0.0",
+        default="0.0.0.0",  # nosec B104 - all interfaces inside container; HOST env var overrides
         description="Host address to bind the server.",
     )
     port: int = Field(

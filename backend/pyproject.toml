@@ -13,15 +13,14 @@ dependencies = [
     "docling>=2.126.0",
     "fastapi[standard]>=0.141.1",
     "gunicorn>=26.2.0",
-    "mkdocs<2.0.0",
-    "mkdocs-awesome-pages-plugin>=2.10.1",
-    "mkdocs-material>=9.7.7",
+    "mkdocs-autorefs>=1.4.5",
     "prefect>=3.8.5",
     "pydantic>=2.13.4",
     "pydantic-settings>=2.15.0",
     "sqlalchemy[asyncio]>=2.0.52",
     "structlog>=26.1.0",
     "uvicorn-worker>=0.4.0",
+    "zensical>=0.1.4",
 ]
 
 [tool.fastapi]
@@ -39,6 +38,7 @@ extend-exclude = ["alembic/versions"]
 dev = [
     "httpx2>=2.10.0",
     "mypy>=2.3.1",
+    "pylint>=4.1.2",
     "pytest>=9.1.1",
     "pytest-asyncio>=0.25.3",
     "pytest-env>=1.7.1",
@@ -60,3 +60,16 @@ env = [
 [tool.pylint.main]
 # Ignore all auto-generated migration files
 ignore-paths = ["^alembic/versions/.*$"]
+
+[tool.pylint."messages control"]
+disable = [
+    # SQLAlchemy models and thin gateways are data containers, not service classes.
+    "too-few-public-methods",
+    # pytest fixtures are intentionally injected by name into test signatures.
+    "redefined-outer-name",
+    # TODOs are tracked deliberately as fixme notes.
+    "fixme",
+]
+
+[tool.pylint.format]
+max-line-length = 100
