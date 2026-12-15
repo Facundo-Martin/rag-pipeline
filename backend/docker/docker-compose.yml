@@ -73,9 +73,10 @@ services:
       && prefect worker start --pool arxiv-pool"
     volumes:
       - ../src:/app/src
-      # CRITICAL: Persists gigabytes of downloaded PyTorch models between restarts
-      - docling_model_cache:/root/.cache/docling/models
-      - huggingface_cache:/root/.cache/huggingface
+      # CRITICAL: Persists gigabytes of downloaded PyTorch models between restarts.
+      # The container runs as appuser (uid 1000); keep these in sync with HF_HOME/DOCLING_HOME in Dockerfile.dev.
+      - docling_model_cache:/home/appuser/.cache/docling
+      - huggingface_cache:/home/appuser/.cache/huggingface
     environment:
       - ENVIRONMENT=development
       - DATABASE_URL=postgresql+asyncpg://postgres:postgres@db-app:5432/app_db
