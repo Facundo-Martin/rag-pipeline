@@ -28,3 +28,7 @@ diagrams:
     @echo "Generating architecture diagrams..."
     @for file in docs/_diagrams/*.py; do uv run python "$file"; done
     @echo "Diagrams generated successfully!"
+
+# Export the OpenAPI 3.1 schema to docs/reference/openapi.json
+openapi:
+    uv run python -m src.scripts.export_openapi --output docs/reference/openapi.json
