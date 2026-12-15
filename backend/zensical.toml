@@ -16,11 +16,12 @@ nav = [
       { "Indexing pipeline walkthrough" = "tutorials/indexing-pipeline.md" },
   ] },
   { Concepts = [
-      { Concepts = "concepts/index.md" },
+      "concepts/index.md",
       { Backend = [
           { Architecture = "concepts/backend/architecture.md" },
           { "Design patterns" = "concepts/backend/design-patterns.md" },
           { "Testing strategy" = "concepts/backend/testing-strategy.md" },
+          { "API contracts & DX" = "concepts/backend/api-contracts-and-dx.md" },
           { "Continuous development" = "concepts/backend/continuous-development.md" },
           { Deployment = "concepts/backend/deployment.md" },
           { Observability = "concepts/backend/observability.md" },
@@ -32,7 +33,7 @@ nav = [
       ] },
   ] },
   { Guides = [
-      { Guides = "guides/index.md" },
+      "guides/index.md",
       { Development = [
           { "Develop a new feature" = "guides/day-to-day/develop-feature.md" },
           { "Develop DB models with SQLAlchemy" = "guides/day-to-day/db-models-and-migrations.md" },
@@ -51,7 +52,7 @@ nav = [
       ] },
   ] },
   { Reference = [
-      { Reference = "reference/index.md" },
+      "reference/index.md",
       { "CLI & dev commands" = "reference/cli-and-dev-commands.md" },
       { "API tooling" = "reference/api-tooling.md" },
       { "Python tooling & stats" = "reference/python-tooling.md" },
@@ -120,6 +121,13 @@ admonition = {}
 "pymdownx.details" = {}
 attr_list = {}
 "mkdocs_autorefs._internal.references:AutorefsExtension" = {}
+
+# Annotate external links only; asset self-hosting is intentionally disabled.
+[project.plugins.privacy]
+assets = false
+links = true
+links_attr_map = { target = "_blank", rel = "noopener noreferrer" }
+links_noopener = true
 
 [project.extra]
 generator = false
