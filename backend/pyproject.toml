@@ -52,6 +52,7 @@ extend-exclude = ["alembic/versions"]
 
 [dependency-groups]
 dev = [
+    "dekit-cli>=0.11.0",
     "httpx2>=2.10.0",
     "mypy>=2.3.1",
     "pylint>=4.1.2",

@@ -16,6 +16,56 @@ mod docs "just/docs.justfile"
 # Testing, linting, and formatting
 mod qa "just/qa.justfile"
 
+# ---------------------------------------------------------------------------
+# dekit process manager (config: dekit.yaml). Runs the Docker stack and the docs
+# server in the background; `just ui` to watch them, `just down` to stop both.
+# ---------------------------------------------------------------------------
+
+# Start containers + docs, wait until ready, then open the dekit console (in a terminal; otherwise print the URLs)
+dev:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    interactive=false
+    if [ -t 0 ] && [ -t 1 ]; then interactive=true; fi
+    printf '%s\n' "{{CYAN}}{{BOLD}}▶ Starting stack via dekit (first run may build the image)...{{NORMAL}}"
+    if ! uv run dekit up --wait --wait-timeout 15m; then
+        printf '%s\n' "{{RED}}{{BOLD}}✗ Stack did not become ready.{{NORMAL}}"
+        if [ "$interactive" = true ]; then
+            printf '%s\n' "Opening the dekit console so you can see which task failed..."
+            sleep 2
+            exec uv run dekit attach
+        fi
+        printf '%s\n' "Inspect with {{CYAN}}uv run dekit ls{{NORMAL}}, {{CYAN}}uv run dekit why docker/compose{{NORMAL}} or {{CYAN}}just docker::doctor{{NORMAL}}."
+        exit 1
+    fi
+    just _urls
+    if [ "$interactive" = true ]; then
+        exec uv run dekit attach
+    fi
+
+# Print the stack's service URLs (also shown by the "URLs" task in the dekit console)
+[private]
+_urls:
+    @printf '\n%s\n' "{{GREEN}}{{BOLD}}✓ Stack is running{{NORMAL}}"
+    @printf '  {{BOLD}}%-10s{{NORMAL}} %s\n' "Dozzle:"  "{{CYAN}}http://localhost:8080{{NORMAL}}"
+    @printf '  {{BOLD}}%-10s{{NORMAL}} %s\n' "API:"     "{{CYAN}}http://localhost:8000{{NORMAL}} (Scalar: /scalar)"
+    @printf '  {{BOLD}}%-10s{{NORMAL}} %s\n' "Docs:"    "{{CYAN}}http://localhost:8001{{NORMAL}} (live reload)"
+    @printf '  {{BOLD}}%-10s{{NORMAL}} %s\n' "Prefect:" "{{CYAN}}http://localhost:4200{{NORMAL}}"
+    @printf '  {{BOLD}}%-10s{{NORMAL}} %s\n\n' "Qdrant:"  "{{CYAN}}http://localhost:6333/dashboard{{NORMAL}}"
+    @printf '%s\n' "Console: {{CYAN}}just ui{{NORMAL}}   Status: {{CYAN}}just status{{NORMAL}}   Stop everything: {{CYAN}}just down{{NORMAL}}"
+
+# Open the dekit TUI (containers, docs, actions). Detaching leaves everything running
+ui:
+    uv run dekit attach
+
+# Show dekit task status (ready / starting / exited)
+status:
+    uv run dekit ls
+
+# Stop docs and containers (docker compose down; volumes and model caches are kept)
+down:
+    uv run dekit down
+
 # Clean up temp files
 clean:
     find . -type d -name "__pycache__" -exec rm -rf {} +

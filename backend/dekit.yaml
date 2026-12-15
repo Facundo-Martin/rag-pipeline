@@ -1,0 +1,77 @@
+# dekit process manager config. Run `uv run dekit help config/tasks` for every key.
+#   just dev                  # start everything, wait until ready, open the console (TUI)
+#   uv run dekit              # open the console (starts the stack first if it is down)
+#   uv run dekit ls           # task status
+#   uv run dekit down         # stop everything; volumes and model caches are kept
+#
+# Docker Compose owns the containers (startup order, healthchecks); dekit owns the host
+# processes and the overall lifecycle. Per-container views: Dozzle (:8080) or `just docker::tui`.
+tasks:
+  # Prints the service URLs once the stack is ready; select it in the console to see them.
+  urls:
+    type: job
+    cmd: ["just", "_urls"]
+    deps: ["docker/compose", "docs"]
+    autostart: true
+
+  # --- Host processes ---
+  docs:
+    cmd: ["uv", "run", "zensical", "serve", "-a", "localhost:8001"]
+    autostart: true
+    ready:
+      tcp: 8001
+
+  # --- Containers (started automatically by `dekit up`) ---
+  docker/compose:
+    label: "compose (9 services)"
+    cmd: ["docker", "compose", "-f", "docker/docker-compose.yml", "up"]
+    env:
+      COMPOSE_BAKE: "true"
+    autostart: true
+    # HTTP check rather than TCP: Docker publishes :8000 before the app inside is listening.
+    ready:
+      http: "http://localhost:8000/api/v1/health"
+      interval: 2s
+    stop:
+      cmd: ["docker", "compose", "-f", "docker/docker-compose.yml", "down"]
+      timeout: 60s
+
+  # Read-only view of the API container's logs (docker compose interleaves all 9 services).
+  # Restarting this task restarts the log viewer only; restart the API with
+  # `docker compose -f docker/docker-compose.yml restart app`.
+  # Deliberately no `deps` on docker/compose, so stopping compose is never blocked by it:
+  # it waits for the app container, follows its logs, and waits again when it goes away.
+  docker/app-logs:
+    label: "app logs (read-only)"
+    cmd:
+      - bash
+      - -c
+      - |
+        f=docker/docker-compose.yml
+        while true; do
+          until docker compose -f "$f" ps -q app 2>/dev/null | grep -q .; do sleep 2; done
+          docker compose -f "$f" logs -f --no-log-prefix --tail 200 app
+          echo "--- app container stopped; waiting for it to come back ---"
+          sleep 2
+        done
+    autostart: true
+
+  # --- On-demand actions (run from the console or with `uv run dekit start actions/<name>`) ---
+  # Note: starting an action while the stack is down brings docker/compose up for it
+  # and stops it again once the action finishes.
+  actions/:
+    collapsed: true
+
+  actions/smoke-test:
+    type: job
+    cmd: ["just", "smoke-test"]
+    deps: ["docker/compose"]
+
+  actions/seed-db:
+    type: job
+    cmd: ["just", "db::seed"]
+    deps: ["docker/compose"]
+
+  actions/doctor:
+    type: job
+    cmd: ["just", "docker::doctor"]

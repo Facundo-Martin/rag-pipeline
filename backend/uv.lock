@@ -332,6 +332,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "dekit-cli" },
     { name = "httpx2" },
     { name = "mypy" },
     { name = "pylint" },
@@ -368,6 +369,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "dekit-cli", specifier = ">=0.11.0" },
     { name = "httpx2", specifier = ">=2.10.0" },
     { name = "mypy", specifier = ">=2.3.1" },
     { name = "pylint", specifier = ">=4.1.2" },
@@ -741,6 +743,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/0f/d5/c66da9b79e5bdb124974bfe172b4daf3c984ebd9c2a06e2b8a4dc7331c72/defusedxml-0.7.1.tar.gz", hash = "sha256:1bb3032db185915b62d7c6209c5a8792be6a32ab2fedacc84e01b52c51aa3e69", size = 75520, upload-time = "2021-03-08T10:59:26.269Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl", hash = "sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61", size = 25604, upload-time = "2021-03-08T10:59:24.45Z" },
+]
+
+[[package]]
+name = "dekit-cli"
+version = "0.11.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/55/7f/7e9e7d7932e18fce09ebb0975cfcb353e3a40eea690e5dbea77db09ff486/dekit_cli-0.11.0-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:10ccd8b55d5834e6d6f0986ed05939ea822d38f298200605997a26c3f6c3af08", size = 2940868, upload-time = "2026-12-02T23:30:03.062Z" },
+    { url = "https://files.pythonhosted.org/packages/81/a3/20fed133117764568648d82c78758739ec2b19bccf032a2e6023fbc2fb3f/dekit_cli-0.11.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:29d31b443d59189b9dd3f4f521abc33b486264c5e2e461396688e8656f3528c8", size = 2818608, upload-time = "2026-12-02T23:30:04.841Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/63/0e95bc2fc039859ea5f66518411a7c51b1d34e6c3ccf7ae4a5a92c47a6cb/dekit_cli-0.11.0-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.musllinux_1_1_aarch64.whl", hash = "sha256:9899e6f40a829e4396b0f529ddae5048a660bb51de5772c54f94ef7281ebde1a", size = 3149221, upload-time = "2026-12-02T23:30:06.393Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/ec/bec4046683624e10b728ddec976c893f4d78c2d42b237e966998716a754b/dekit_cli-0.11.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.musllinux_1_1_x86_64.whl", hash = "sha256:f24defab29dbf08b2442e9f4aa82cb0eaf96d747612e15c4da71175248f4f3d5", size = 3269348, upload-time = "2026-12-02T23:30:08.226Z" },
+    { url = "https://files.pythonhosted.org/packages/48/f0/9d16d54e78dd43122070065d53c1245d35ed82b3688d61ef403c13c26171/dekit_cli-0.11.0-py3-none-win_amd64.whl", hash = "sha256:668e5e3712ad2d8fa458cb3b30496783305965ef0c30e38ceb07762261dbfdb6", size = 3159387, upload-time = "2026-12-02T23:30:09.805Z" },
 ]
 
 [[package]]
