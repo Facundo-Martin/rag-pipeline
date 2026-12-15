@@ -1,3 +1,5 @@
+set working-directory := ".."
+
 default:
     @just --list qa
 
@@ -21,3 +23,7 @@ format:
 # Lint Dockerfiles
 docker:
     docker run --rm -v "{{invocation_directory()}}:/work" -w /work hadolint/hadolint hadolint docker/Dockerfile.dev docker/Dockerfile
+
+# Run Bruno API smoke collection (requires Bruno CLI: bru)
+bruno:
+    cd collections/rag-pipeline && bru run --env local
