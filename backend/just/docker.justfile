@@ -49,6 +49,14 @@ dev-d:
 down:
     docker compose -f docker/docker-compose.yml down
 
+# List running containers for this project
+ps:
+    docker compose -f docker/docker-compose.yml ps
+
+# Snapshot live CPU and memory usage for this project's containers
+stats:
+    docker compose -f docker/docker-compose.yml stats --no-stream
+
 # Rebuild dev containers from scratch
 build:
     docker compose -f docker/docker-compose.yml up --build
