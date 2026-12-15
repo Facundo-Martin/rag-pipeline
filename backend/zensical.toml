@@ -53,6 +53,7 @@ nav = [
   { Reference = [
       { Reference = "reference/index.md" },
       { "CLI & dev commands" = "reference/cli-and-dev-commands.md" },
+      { "API tooling" = "reference/api-tooling.md" },
       { "Python tooling & stats" = "reference/python-tooling.md" },
       { "API reference" = "reference/api.md" },
       { "Data models & schemas" = "reference/data-models-and-schemas.md" },
