@@ -59,13 +59,11 @@ WORKDIR /app
 # 3. Create a non-root user and setup cache directories BEFORE switching users
 RUN adduser --disabled-password --gecos '' --uid 1000 appuser && \
     mkdir -p /home/appuser/.cache/huggingface /home/appuser/.cache/docling && \
-    chown -R appuser:appuser /home/appuser/.cache
+    chown -R appuser:appuser /home/appuser/.cache /app
 
-# 4. Copy the completely self-contained .venv and app from the builder
-COPY --from=builder /app /app
-
-# 5. Change ownership of the app directory so the appuser can execute it
-RUN chown -R appuser:appuser /app
+# 4. Copy the completely self-contained .venv and app from the builder, owned by appuser.
+# (A separate `RUN chown -R` would duplicate the whole venv in a second image layer.)
+COPY --from=builder --chown=appuser:appuser /app /app
 
 USER 1000
 
