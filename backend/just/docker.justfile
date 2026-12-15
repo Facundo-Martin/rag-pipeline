@@ -41,11 +41,19 @@ dev:
         exec uv run zensical serve -a localhost:8001
     fi
 
-# Start containers in background (detached)
+# Start containers only (detached, no docs server)
 dev-d:
     docker compose -f docker/docker-compose.yml up -d
 
-# Stop all running containers
+# Rebuild the dev image and (re)start containers. Run after changing dependencies or the Dockerfile
+rebuild:
+    docker compose -f docker/docker-compose.yml up -d --build
+
+# Build the dev image without starting containers
+build:
+    docker compose -f docker/docker-compose.yml build
+
+# Stop and remove containers and the network (named volumes, i.e. your data and model caches, are kept)
 down:
     docker compose -f docker/docker-compose.yml down
 
@@ -53,13 +61,32 @@ down:
 ps:
     docker compose -f docker/docker-compose.yml ps
 
+# List all containers for this project (including stopped, exited, or crashed)
+ps-all:
+    docker compose -f docker/docker-compose.yml ps -a
+
 # Snapshot live CPU and memory usage for this project's containers
 stats:
     docker compose -f docker/docker-compose.yml stats --no-stream
 
-# Rebuild dev containers from scratch
-build:
-    docker compose -f docker/docker-compose.yml up --build
+# View container logs
+logs:
+    docker compose -f docker/docker-compose.yml logs -f app
+
+# Terminal UI for containers, logs and stats (lazydocker). Uses the host binary if installed, else runs it via Docker
+tui:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if command -v lazydocker >/dev/null 2>&1; then
+        echo "Using host lazydocker ($(command -v lazydocker))..."
+        exec lazydocker
+    fi
+    echo "lazydocker not installed - running the containerized version instead."
+    echo "For a native install: brew install lazydocker (or scoop/choco on Windows)."
+    docker run --rm -it \
+        -v /var/run/docker.sock:/var/run/docker.sock \
+        -v "${XDG_CONFIG_HOME:-$HOME/.config}/lazydocker:/.config/jesseduffield/lazydocker" \
+        lazyteam/lazydocker
 
 # Build production Docker image locally
 build-prod:
@@ -68,13 +95,13 @@ build-prod:
 # Test production image locally with running infrastructure
 test-prod:
     @echo "Starting infrastructure in background..."
-    docker compose -f docker/docker-compose.yml up -d db redis qdrant
+    docker compose -f docker/docker-compose.yml up -d db-app redis qdrant
     @echo "Running production container..."
-    docker run --rm -it --network docker_default -p 8000:8000 -e ENVIRONMENT=production -e DATABASE_URL=postgresql+asyncpg://postgres:postgres@db:5432/app_db backend-app:prod
+    docker run --rm -it --network rag-pipeline_default -p 8000:8000 -e ENVIRONMENT=production -e DATABASE_URL=postgresql+asyncpg://postgres:postgres@db-app:5432/app_db backend-app:prod
 
-# View container logs
-logs:
-    docker compose -f docker/docker-compose.yml logs -f app
+# ---------------------------------------------------------------------------
+# Diagnostics and cleanup. Start with `doctor`; escalate to reset/nuke only if needed.
+# ---------------------------------------------------------------------------
 
 # Diagnose "why is this not working / which instance is running?": projects, containers, port owners, volumes, disk
 doctor:
@@ -126,3 +153,22 @@ reset:
 [confirm("This DELETES this project's databases, model caches, and locally built images. Continue? [y/N]")]
 reset-images:
     docker compose -f docker/docker-compose.yml down -v --rmi local --remove-orphans
+
+# Delete ALL Docker build cache (next build is cold)
+[confirm("This deletes the whole Docker build cache, not just this project's. Continue? [y/N]")]
+prune-cache:
+    docker builder prune -af
+
+# Full factory reset: reset + remove the dev image + wipe build cache + stop the docs server. Next start is fully cold
+[confirm("FULL RESET: deletes data, model caches, the dev image and the GLOBAL Docker build cache. Continue? [y/N]")]
+nuke:
+    -docker compose -f docker/docker-compose.yml down -v --remove-orphans
+    -docker image rm -f rag-pipeline-dev:latest
+    -docker builder prune -af
+    -lsof -ti TCP:8001 -sTCP:LISTEN | xargs kill
+
+# Remove leftovers of the pre-rename stack (compose project "docker": containers, docker_* volumes, old images)
+[confirm("This DELETES the old 'docker' project's volumes (its databases and caches) and images. Continue? [y/N]")]
+clean-legacy:
+    -docker compose -p docker -f docker/docker-compose.yml down -v --remove-orphans
+    -docker image rm docker-app docker-prefect-worker
