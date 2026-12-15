@@ -316,6 +316,7 @@ dependencies = [
     { name = "prefect" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
+    { name = "scalar-fastapi" },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "structlog" },
     { name = "uvicorn-worker" },
@@ -347,6 +348,7 @@ requires-dist = [
     { name = "prefect", specifier = ">=3.8.5" },
     { name = "pydantic", specifier = ">=2.13.4" },
     { name = "pydantic-settings", specifier = ">=2.15.0" },
+    { name = "scalar-fastapi", specifier = ">=1.13.2" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.52" },
     { name = "structlog", specifier = ">=26.1.0" },
     { name = "uvicorn-worker", specifier = ">=0.4.0" },
@@ -3496,6 +3498,20 @@ wheels = [
 torch = [
     { name = "numpy" },
     { name = "torch" },
+]
+
+[[package]]
+name = "scalar-fastapi"
+version = "1.13.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "fastapi" },
+    { name = "pydantic" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/00/2f/a91f9b35478b04e4ea93e094448d6eac541752a52d2a7074795175603f5e/scalar_fastapi-1.13.2.tar.gz", hash = "sha256:4d8c5d252496131f0d49924ec486b64367f03f2d00dc3e870d931a8f62955d8a", size = 12811, upload-time = "2026-12-04T13:06:37.254Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/cc/bc/f636167253d3891614ff6d534b973db8b9da0a4f762db7ac360396a4de67/scalar_fastapi-1.13.2-py3-none-any.whl", hash = "sha256:ee0c918b729f4025235648a300385fa9034a61d495ccf2d17c5a2cd35f0f5500", size = 9256, upload-time = "2026-12-04T13:06:36.18Z" },
 ]
 
 [[package]]
