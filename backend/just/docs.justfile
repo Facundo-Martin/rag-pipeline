@@ -3,21 +3,14 @@ set working-directory := ".."
 default:
     @just --list docs
 
-# Serve the Zensical documentation site locally with live-reload
+# Serve the Zensical documentation site at http://localhost:8001 (blocks, live-reload)
 serve:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    for address in localhost:8000 localhost:8001 localhost:8002; do
-      uv run zensical serve -a "$address" && exit 0
-      status=$?
-      if [ "$status" -ne 1 ]; then exit "$status"; fi
-    done
-    exit 1
+    uv run zensical serve -a localhost:8001
 
-# Kill any process on port 8000 and serve Zensical
+# Kill any process listening on port 8001 and serve Zensical
 serve-force:
-    -lsof -ti:8000 | xargs kill -9
-    uv run zensical serve
+    -lsof -ti TCP:8001 -sTCP:LISTEN | xargs kill -9
+    uv run zensical serve -a localhost:8001
 
 # Build the documentation with warnings treated as errors
 build:
