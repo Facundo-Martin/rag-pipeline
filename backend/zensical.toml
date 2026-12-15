@@ -8,7 +8,7 @@ extra_css = ["stylesheets/extra.css"]
 
 nav = [
   { Tutorials = [
-      { Tutorials = "tutorials/index.md" },
+      "tutorials/index.md",
       { "Getting started" = "tutorials/getting-started.md" },
       { "Running scripts" = "tutorials/running-scripts.md" },
       { "Build your first endpoint" = "tutorials/first-endpoint.md" },
