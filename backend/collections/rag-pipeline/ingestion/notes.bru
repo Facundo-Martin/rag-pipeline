@@ -1,0 +1,21 @@
+meta {
+  name: Ingestion (workflow note)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/openapi.json
+  body: none
+  auth: none
+}
+
+docs {
+  The ingestion module currently exposes no HTTP router. Ingestion runs as a Prefect workflow
+  (`src/modules/ingestion/workflows.py`). This request is a placeholder that confirms the API
+  is serving the contract that documents available endpoints.
+}
+
+assert {
+  res.status: eq 200
+}
