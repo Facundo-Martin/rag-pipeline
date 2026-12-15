@@ -141,12 +141,27 @@ services:
       - qdrant_data:/qdrant/storage
 
 # ==========================================
-# 4. PERSISTENT VOLUMES
+# 4. DEV TOOLING
+# ==========================================
+  dozzle:
+    # Web UI for live container logs at http://localhost:8080 (auth/actions/shells are off by default)
+    image: amir20/dozzle:v10
+    restart: unless-stopped
+    volumes:
+      # Read-only socket: Dozzle can read logs/status but cannot control containers
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - dozzle_data:/data
+    ports:
+      - "8080:8080"
+
+# ==========================================
+# 5. PERSISTENT VOLUMES
 # ==========================================
 volumes:
   postgres_app_data:
   postgres_prefect_data:
   redis_data:
   qdrant_data:
+  dozzle_data:
   docling_model_cache:
   huggingface_cache:
