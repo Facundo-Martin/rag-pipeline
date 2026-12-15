@@ -1,11 +1,18 @@
+# The app builds the shared dev image once; the Prefect worker reuses it (see below).
+# pull_policy: never stops Compose from trying to PULL the local-only tag from a registry
+# ("pull access denied" noise) — with a build section it builds when the image is missing.
+x-dev-build: &dev-build
+  context: ..
+  dockerfile: docker/Dockerfile.dev
+
 services:
   # ==========================================
   # 1. APPLICATION DOMAIN
   # ==========================================
   app:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile.dev
+    build: *dev-build
+    image: rag-pipeline-dev:latest
+    pull_policy: never
     # Automatically run migrations before starting the API
     command: >
       sh -c "alembic upgrade head &&
@@ -49,10 +56,11 @@ services:
         condition: service_healthy
 
   prefect-worker:
-    # Builds from the exact same Dockerfile as the API so it has Docling, ArXiv, etc.
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile.dev
+    # Same image as the API (Docling, ArXiv, etc.). It has no build section on purpose:
+    # the `app` service builds the shared `rag-pipeline-dev:latest` tag, so the image is
+    # built and exported ONCE per `up --build` instead of twice.
+    image: rag-pipeline-dev:latest
+    pull_policy: never
     command: >
       sh -c "prefect work-pool create arxiv-pool --type process || true
       && prefect worker start --pool arxiv-pool"
