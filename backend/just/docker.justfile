@@ -112,3 +112,17 @@ doctor:
     echo
     echo "== Disk usage (Docker Desktop's builder GC keeps ~20 GB of build cache by default)"
     docker system df
+
+# Remove stale or orphaned containers for this project (keeps databases and model caches)
+clean-orphans:
+    docker compose -f docker/docker-compose.yml down --remove-orphans
+
+# Wipe this stack: remove containers, network AND all volumes (databases, Qdrant, Redis, model caches)
+[confirm("This DELETES all local databases, Qdrant collections and downloaded model caches. Continue? [y/N]")]
+reset:
+    docker compose -f docker/docker-compose.yml down -v --remove-orphans
+
+# Wipe this stack AND its locally built images (keeps other Docker projects and global build cache untouched)
+[confirm("This DELETES this project's databases, model caches, and locally built images. Continue? [y/N]")]
+reset-images:
+    docker compose -f docker/docker-compose.yml down -v --rmi local --remove-orphans
