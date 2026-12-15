@@ -51,6 +51,13 @@ services:
       - PREFECT_SERVER_API_HOST=0.0.0.0
     ports:
       - "4200:4200" # Prefect UI
+    healthcheck:
+      # The image ships Python but not curl. Server start-up runs DB migrations, so allow a generous start_period.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4200/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
     depends_on:
       db-prefect:
         condition: service_healthy
@@ -77,6 +84,9 @@ services:
     depends_on:
       app:
         condition: service_started
+      # Without this, `work-pool create` races the server start-up and crashes with a connection error
+      prefect-server:
+        condition: service_healthy
 
   # ==========================================
   # 3. STORAGE & INFRASTRUCTURE
