@@ -75,3 +75,40 @@ test-prod:
 # View container logs
 logs:
     docker compose -f docker/docker-compose.yml logs -f app
+
+# Diagnose "why is this not working / which instance is running?": projects, containers, port owners, volumes, disk
+doctor:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    ports="4200 5432 5433 5434 6333 6334 6379 8000 8001 8080"
+
+    echo "== Compose projects (any directory). More than one 'rag-pipeline' checkout or a legacy 'docker' project means duplicates"
+    docker compose ls -a
+    echo
+    echo "== Containers"
+    docker ps -a --format 'table {{{{.Names}}\t{{{{.Label "com.docker.compose.project"}}\t{{{{.Status}}\t{{{{.Ports}}'
+    echo
+    echo "== Listeners on this stack's ports (com.docker.* = Docker publishing it; anything else is a host process that conflicts or shadows)"
+    args=(); for p in $ports; do args+=("-iTCP:$p"); done
+    listeners="$(lsof -nP "${args[@]}" -sTCP:LISTEN 2>/dev/null || true)"
+    if [ -n "$listeners" ]; then
+        echo "$listeners"
+    else
+        echo "(none)"
+    fi
+    echo
+    echo "== Host docs server (should be at most one, on :8001)"
+    pgrep -fl "zensical serve" || echo "(none)"
+    echo
+    echo "== Volumes (name, compose project)"
+    docker volume ls --format '{{{{.Name}}  [{{{{.Label "com.docker.compose.project"}}]'
+    anon="$(docker volume ls -qf dangling=true | grep -cE '^[0-9a-f]{64}$' || true)"
+    if [ "$anon" -gt 0 ]; then
+      echo "-> $anon orphaned anonymous volume(s). Remove them with: docker volume prune"
+    fi
+    if docker volume ls -q | grep -q '^docker_'; then
+      echo "-> Legacy volumes from the old 'docker' project found. Reclaim them with: just docker::clean-legacy"
+    fi
+    echo
+    echo "== Disk usage (Docker Desktop's builder GC keeps ~20 GB of build cache by default)"
+    docker system df
