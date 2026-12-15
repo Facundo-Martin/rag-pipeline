@@ -20,3 +20,18 @@ mod qa "just/qa.justfile"
 clean:
     find . -type d -name "__pycache__" -exec rm -rf {} +
     find . -type d -name ".pytest_cache" -exec rm -rf {} +
+
+# Quick local smoke check against a running API (BASE_URL overrides default)
+smoke-test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    base_url="${BASE_URL:-http://localhost:8000}"
+    echo "Checking ${base_url}/api/v1/health"
+    curl -fsS "${base_url}/api/v1/health"
+    echo
+    echo "Checking ${base_url}/api/v1/ready"
+    curl -fsS "${base_url}/api/v1/ready"
+    echo
+    echo "Checking ${base_url}/openapi.json"
+    curl -fsS "${base_url}/openapi.json" > /dev/null
+    echo "Smoke test passed"
