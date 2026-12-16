@@ -1,4 +1,4 @@
-# Getting Started
+# Quickstart
 
 Stand up a local instance of the RAG pipeline backend from a fresh clone. Upon completion, you will have:
 

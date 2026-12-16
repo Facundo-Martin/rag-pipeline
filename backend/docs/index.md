@@ -13,7 +13,7 @@ The documentation follows the [Diátaxis](https://diataxis.fr/) framework:
 
 ## Quick links
 
-- [Getting started](tutorials/getting-started.md) — stand up the local stack and verify it.
+- [Quickstart](tutorials/quickstart.md) — stand up the local stack and verify it.
 - [API reference](reference/api.md) — HTTP endpoints and the OpenAPI contract.
 - [CLI & dev commands](reference/cli-and-dev-commands.md) — `just` recipes and scripts.
 - [API tooling](reference/api-tooling.md) — Scalar, Swagger UI, and Bruno collections.
