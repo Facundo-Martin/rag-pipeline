@@ -2,16 +2,13 @@
 
 Stand up a local instance of the RAG pipeline backend from a fresh clone. Upon completion, you will have:
 
-- **Containerized FastAPI Service:** Local API at `http://localhost:8000` with Docker Compose.
-- **Interactive API Docs:** OpenAPI 3.1 schema (`/openapi.json`) via Scalar and Swagger UI.
-- **Local Documentation Site:** Live Zensical server at `http://localhost:8001`.
-- **API Client Collection:** Pre-configured Bruno requests at `collections/rag-pipeline/`.
-- **Container Log Viewer:** Real-time web UI for all containers via Dozzle at `http://localhost:8080`.
-- **Workflow Orchestration:** Local Prefect server (`http://localhost:4200`) and worker for ArXiv ingestion flows.
-- **Persistent Storage & Vector Stack:**
-    - **Qdrant:** Vector database and web dashboard at `http://localhost:6333/dashboard`.
-    - **PostgreSQL:** Relational metadata and Alembic schemas (`localhost:5432` app, `5433` Prefect, `5434` test).
-    - **Redis:** Caching and task broker layer at `localhost:6379`.
+- **Containerized API** built with FastAPI ✅
+- **Interactive API docs** in Scalar ✅
+- **Local documentation site** on Zensical ✅
+- **Pre-configured API collection** for Bruno ✅
+- **Real-time container logs** in Dozzle ✅
+- **Workflow orchestration** with Prefect ✅
+- **Containerized persistent storage & vector stack** (PostgreSQL, Qdrant, Redis) ✅
 
 Along the way, you will learn how to spin up and monitor a multi-container stack, test live API endpoints, verify end-to-end database persistence, and cleanly tear down your environment when you are done.
 
@@ -73,11 +70,12 @@ Build and start all Docker containers in the background, then launch the live-re
 just docker::dev
 ```
 
-Once the containers are up, the terminal prints a summary of active service URLs and attaches to the local Zensical docs server (`http://localhost:8001`) in the foreground.
+!!! note "First build takes 3–5 minutes"
+    On a fresh clone, Docker downloads the Python 3.14 base image alongside Docling and PyTorch dependencies, streaming a long BuildKit log that typically takes **3–5 minutes**. Subsequent starts reuse cached layers and complete in seconds.
 
-Revision: Add a note that the first builds may take a while (3-5 minutes) due to XYZ
-
-Revision2: Add placeholder here for macOS gif of me running the terminal command
+<!-- TODO: Replace with macOS GIF of running `just docker::dev` in the terminal:
+![Running just docker::dev in the terminal](../assets/images/start-services.gif)
+-->
 
 <details>
 <summary><strong>Running without <code>just</code> (manual commands)</strong></summary>
@@ -98,13 +96,11 @@ Revision2: Add placeholder here for macOS gif of me running the terminal command
 
 ### Wait for services
 
-On a fresh clone, the first build downloads Python, Docling, and PyTorch dependencies and streams a long BuildKit log that takes several minutes. Subsequent starts reuse cached layers and complete in seconds.
+As the build finishes, Docker Compose boots each container in dependency order and prints the ready summary in your terminal:
 
 <!-- TODO: Replace with terminal capture once recorded:
 ![Terminal output showing the local stack running](../assets/images/stack-running.png)
 -->
-
-When startup finishes, you should see the ready summary in your terminal:
 
 ```text
 ✓ Stack is running
@@ -115,11 +111,9 @@ When startup finishes, you should see the ready summary in your terminal:
   Qdrant:    http://localhost:6333/dashboard
 ```
 
-Because `just docker::dev` stays in the foreground to serve the local docs, **open a second terminal** (in `rag-pipeline/backend`) for the verification steps below.
-
 ## Verifying the Stack
 
-Run these checks from a second terminal to confirm all containers, API contracts, and database connections are healthy.
+Run these checks to confirm all containers, API contracts, and database connections are healthy.
 
 ### Active services reference
 
@@ -129,7 +123,7 @@ Once the stack is running, the following services and host ports are active (ord
 | :--------------- | :-------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
 | `dozzle`         | [http://localhost:8080](http://localhost:8080)                              | Web viewer for **all** container logs and live stats                                                                  |
 | `app`            | [http://localhost:8000](http://localhost:8000)                              | FastAPI backend (`/` redirects to `/scalar`; runs `alembic upgrade head` on boot)                                     |
-| `docs`           | [http://localhost:8001](http://localhost:8001)                              | Zensical docs server — a **host process** started at the end of `just docker::dev`, not a container (live-reloads `docs/`) |
+| `docs`           | [http://localhost:8001](http://localhost:8001)                              | Zensical docs server — a **host process**, not a container (live-reloads `docs/`)                                     |
 | `prefect-server` | [http://localhost:4200](http://localhost:4200)                              | Prefect orchestration UI and API                                                                                      |
 | `prefect-worker` | _(Internal)_                                                                | Executes ingestion flows from the `arxiv-pool` work pool                                                              |
 | `qdrant`         | `localhost:6333` (HTTP)<br>`localhost:6334` (gRPC)                          | Vector database ([Dashboard](http://localhost:6333/dashboard))                                                        |
@@ -141,6 +135,18 @@ Once the stack is running, the following services and host ports are active (ord
 !!! note "Note on Bruno"
     Note that Bruno is not listed above because it is a standalone desktop/CLI API client rather than a running background service. It reads the pre-configured request files at `collections/rag-pipeline/` directly, as covered in the next section.
 
+### Inspect containers in Dozzle
+
+Before hitting any API endpoints, open **[Dozzle](http://localhost:8080)** to get a live, browser-based overview of all nine containers without juggling multiple `docker logs` terminals.
+
+In the sidebar, confirm every `rag-pipeline-*` container is running and healthy, and check live CPU/memory metrics at a glance. Click **`rag-pipeline-app-1`** to confirm that `alembic upgrade head` completed cleanly and `uvicorn` is listening on port `8000`.
+
+<!-- TODO: Optional — replace with screenshot of Dozzle showing all running containers:
+![Dozzle dashboard showing all running rag-pipeline containers](../assets/images/dozzle-overview.png)
+-->
+
+Keep Dozzle open in a tab as you run the checks below—because the dev API runs with `DEBUG=true`, every incoming request and generated SQL query streams there in real time.
+
 ### Explore API contracts
 
 FastAPI automatically generates an [OpenAPI 3.1 specification](http://localhost:8000/openapi.json)—a machine-readable contract for every endpoint and schema—alongside a built-in [Swagger UI](http://localhost:8000/docs). This lets you explore routes and send live test requests straight from your browser without writing scripts or setting up an external HTTP client.
@@ -151,94 +157,85 @@ Additionally, we've included a pre-configured [Bruno](https://www.usebruno.com/)
 
 ### Check liveness and readiness
 
-Now that all services are up and the API contracts are reachable, verify that the FastAPI process is actually responding to requests and connected to PostgreSQL. _(If you run these immediately after startup, give `app` a few seconds to finish `alembic upgrade head` and boot `uvicorn`.)_
+Now that all services are up and the API contracts are reachable, verify the backend using two standard health probes:
 
-- **One-shot automated check (recommended):** verifies liveness, readiness, and the OpenAPI schema in a single command, failing loudly on any error:
+- **Liveness (`GET /api/v1/health`):** Confirms the FastAPI process itself is running and accepting HTTP requests. Expected `200 OK`: `{"status": "healthy"}`.
+- **Readiness (`GET /api/v1/ready`):** Confirms the API is ready to serve real traffic by verifying an active connection to PostgreSQL. Expected `200 OK`: `{"status": "ready", "database": "connected"}`.
+
+Verify both endpoints using whichever workflow you prefer:
+
+- **Option 1: CLI via `curl`**
+
+    Liveness:
 
     ```bash
-    just smoke-test
-    # Expected last line: Smoke test passed
+    curl -fsS http://localhost:8000/api/v1/health
     ```
 
-- **Interactive check via Scalar (or Bruno):**
-  Open **[Scalar](http://localhost:8000/scalar)** (or load `collections/rag-pipeline/` in Bruno) and test the two health endpoints directly:
+    Readiness:
 
-    1. **Liveness (`GET /api/v1/health`):** Click **Test Request** → **Send** to confirm the API process is up. Expected `200 OK`:
+    ```bash
+    curl -fsS http://localhost:8000/api/v1/ready
+    ```
 
-        ```json
-        {"status": "healthy"}
-        ```
+- **Option 2: Interactive via Scalar *(recommended)***
+  Open **[Scalar](http://localhost:8000/scalar)** and run both endpoints from the sidebar:
+
+    1. Select **`GET /api/v1/health`** → click **Test Request** → **Send** and verify `200 OK` (`{"status": "healthy"}`).
 
         <!-- TODO: Replace with macOS GIF of testing GET /api/v1/health in Scalar:
         ![Testing GET /api/v1/health in Scalar](../assets/images/scalar-health-check.gif)
         -->
 
-    2. **Readiness (`GET /api/v1/ready`):** Send the request to confirm PostgreSQL connectivity. Expected `200 OK`:
+    2. Select **`GET /api/v1/ready`** → click **Test Request** → **Send** and verify `200 OK` (`{"status": "ready", "database": "connected"}`).
 
-        ```json
-        {"status": "ready", "database": "connected"}
-        ```
-
-<details>
-<summary><strong>Prefer the terminal? (<code>curl</code> fallback)</strong></summary>
-
-**Liveness check** (expected: `{"status":"healthy"}`):
-
-```bash
-curl -fsS http://localhost:8000/api/v1/health
-```
-
-**Readiness check** (expected: `{"status":"ready","database":"connected"}`):
-
-```bash
-curl -fsS http://localhost:8000/api/v1/ready
-```
-
-</details>
+- **Option 3: Interactive via Bruno**
+  Open the `collections/rag-pipeline/` collection in [Bruno](https://www.usebruno.com/) and run the **Health** (`GET /api/v1/health`) and **Ready** (`GET /api/v1/ready`) requests to confirm both return `200 OK`.
 
 !!! tip "Blank output or unexpected redirect?"
     If Scalar fails to load or `curl` returns nothing, a `302` redirect, or an HTML `404`, another local process may be bound to port `8000`. Inspect the response headers with `curl -i http://localhost:8000/api/v1/health` and check the port owner with `lsof -nP -iTCP:8000 -sTCP:LISTEN`.
 
 ### Test end-to-end persistence
 
-With liveness and readiness passing, validate the full `Request → Service → PostgreSQL` write/read path by seeding sample data or creating a user directly.
+With liveness and readiness passing, confirm that our containerized PostgreSQL database (`db-app`) is accepting and persisting read/write operations—validating the full path from FastAPI through SQLAlchemy to persistent storage before running heavier ingestion workloads:
 
-- **Option A: Load idempotent sample data (recommended)**
-  Populates a demo user (`demo@example.com`) and two sample ingestion records. Safe to run multiple times. The script runs **inside the `app` container**, so the stack must be running:
+1. **Create a user (`POST /api/v1/users`):** Write a new user record to PostgreSQL and copy the returned `id`.
+2. **Fetch the user (`GET /api/v1/users/{id}`):** Read that record back by `id` to confirm it was committed and persisted.
+
+Run both steps using whichever workflow you prefer:
+
+- **Option 1: CLI via `curl`**
+
+    Create a user (expected: `201 Created` returning the new user object; re-running with the same email returns `409 Conflict`):
 
     ```bash
-    just db::seed
-    # Expected: user_created:demo@example.com, document_created:2401.00001v1, document_created:2401.00002v1
-    # Re-running prints user_exists / document_exists instead
+    curl -fsS -X POST http://localhost:8000/api/v1/users \
+      -H 'Content-Type: application/json' \
+      -d '{"email": "you@example.com", "password": "Passw0rd123"}'
     ```
 
-- **Option B: Create a user via Scalar or Bruno**
-  In **[Scalar](http://localhost:8000/scalar)** (or Bruno), open **`POST /api/v1/users`** and send:
+    Copy the returned `id` and verify retrieval from PostgreSQL:
 
-    ```json
-    {"email": "you@example.com", "password": "Passw0rd123"}
+    ```bash
+    curl -fsS http://localhost:8000/api/v1/users/<id>
     ```
 
-  Expected response: `201 Created` returning the new user object (re-running with the same email returns `409 Conflict` — use a different email or Option A for idempotent seeding). Copy the returned `id`, then call **`GET /api/v1/users/{id}`** to verify retrieval.
+- **Option 2: Interactive via Scalar *(recommended)***
+  In **[Scalar](http://localhost:8000/scalar)**:
 
-  <details>
-  <summary><strong>Prefer the terminal? (<code>curl</code> fallback)</strong></summary>
+    1. Open **`POST /api/v1/users`**, click **Test Request**, and send:
 
-  Create a user:
+        ```json
+        {"email": "you@example.com", "password": "Passw0rd123"}
+        ```
 
-  ```bash
-  curl -fsS -X POST http://localhost:8000/api/v1/users \
-    -H 'Content-Type: application/json' \
-    -d '{"email": "you@example.com", "password": "Passw0rd123"}'
-  ```
+    2. Copy the returned `id` from the `201 Created` response, then call **`GET /api/v1/users/{id}`** to confirm the record persisted in PostgreSQL.
 
-  Verify retrieval (replace `<id>` with the returned `id`):
+- **Option 3: Interactive via Bruno**
+  In `collections/rag-pipeline/`, send the **Create User** (`POST /api/v1/users`) request, copy the returned `id`, and run **Get User** (`GET /api/v1/users/{id}`) to verify persistence.
 
-  ```bash
-  curl -fsS http://localhost:8000/api/v1/users/<id>
-  ```
-
-  </details>
+!!! tip "Bonus: Watch the database write live in Dozzle"
+    Switch to **`rag-pipeline-app-1`** in **[Dozzle](http://localhost:8080)** before sending your `POST /api/v1/users` request. Because the dev container runs with `DEBUG=true`, you can watch the incoming HTTP request and the exact SQLAlchemy `INSERT INTO users ...` and `COMMIT` statements execute against PostgreSQL in real time.
 
 ## Stopping the Stack
 
@@ -249,17 +246,8 @@ The local stack runs nine containers simultaneously. Even when idle, they reserv
 Check live CPU and memory usage for this project's containers:
 
 ```bash
-just docker::stats
-```
-
-<details>
-<summary><strong>Running without <code>just</code> (manual command)</strong></summary>
-
-```bash
 docker compose -f docker/docker-compose.yml stats --no-stream
 ```
-
-</details>
 
 Check total Docker disk consumption across images, volumes, and build cache:
 
@@ -271,45 +259,49 @@ Shutting the stack down when you are done developing frees RAM and battery immed
 
 ### Stop the stack
 
-Unlike typical single-process dev servers (such as running `pnpm dev` or `uvicorn` directly on your machine), pressing `Ctrl+C` here does **not** shut down the backend. Because `just docker::dev` starts the containers in the background (detached mode) and only attaches the docs server to your terminal, you need to stop the docs and spin down the containers separately:
-
-- **Stop the local docs server only:** Press `Ctrl+C` in the terminal running `just docker::dev` (or `zensical`). This stops the host docs server **only** — all Docker containers continue running in the background.
-- **Spin down all Docker containers (preserving databases and cached models):**
-
-    ```bash
-    just docker::down
-    ```
-
-    This spins down the disposable container processes—immediately freeing RAM and CPU—while keeping your persistent Docker volumes (databases, vector collections, and cached models) intact for fast restarts. It does not stop the host docs server if `just docker::dev` is still open in another terminal.
-
-    <details>
-    <summary><strong>Running without <code>just</code> (manual command)</strong></summary>
-
-    ```bash
-    docker compose -f docker/docker-compose.yml down
-    ```
-
-    </details>
-
-### Verify nothing is still running
-
-Confirm that no project containers remain active:
+Docker runs all nine services as detached background containers managed by the Docker daemon. Because those containers live independently of your terminal session, closing a window or stopping other local tools leaves them running—which means you need to explicitly spin down the stack when you are done developing:
 
 ```bash
-just docker::ps
-# Expected: empty list (no running services)
+just docker::down
+```
+
+This stops and removes the disposable container processes and project network—immediately freeing RAM and CPU—while keeping your persistent Docker volumes (databases, vector collections, and cached models) intact for fast restarts.
+
+Expected output:
+
+```text
+[+] down 10/10
+ ✔ Container rag-pipeline-prefect-worker-1  Removed              3.4s
+ ✔ Container rag-pipeline-db-test-1         Removed              0.3s
+ ✔ Container rag-pipeline-dozzle-1          Removed              0.3s
+ ✔ Container rag-pipeline-app-1             Removed              3.4s
+ ✔ Container rag-pipeline-prefect-server-1  Removed              0.5s
+ ✔ Container rag-pipeline-db-prefect-1      Removed              0.2s
+ ✔ Container rag-pipeline-redis-1           Removed              0.2s
+ ✔ Container rag-pipeline-qdrant-1          Removed              0.2s
+ ✔ Container rag-pipeline-db-app-1          Removed              0.2s
+ ✔ Network rag-pipeline_default             Removed              0.1s
 ```
 
 <details>
 <summary><strong>Running without <code>just</code> (manual command)</strong></summary>
 
 ```bash
-docker compose -f docker/docker-compose.yml ps
+docker compose -f docker/docker-compose.yml down
 ```
 
 </details>
 
-Confirm that the host docs server has released port `8001`:
+### Verify nothing is still running
+
+Confirm that no project containers remain active:
+
+```bash
+docker compose -f docker/docker-compose.yml ps
+# Expected: empty list (no running services)
+```
+
+If you also ran the local docs server, confirm port `8001` has been released:
 
 ```bash
 lsof -nP -iTCP:8001 -sTCP:LISTEN
@@ -354,7 +346,7 @@ If leftover containers, corrupted database state, or stale volumes from an earli
 - **Remove stale or orphaned containers from this project (keeps databases and model caches):**
 
     ```bash
-    just docker::clean-orphans
+    docker compose -f docker/docker-compose.yml down -v --remove-orphans
     ```
 
 - **Full project data reset (deletes this project's containers, networks, and volumes):**
@@ -366,36 +358,12 @@ If leftover containers, corrupted database state, or stale volumes from an earli
 - **Full project reset including locally built images (forces a clean rebuild next time):**
 
     ```bash
-    just docker::reset-images
+    docker compose -f docker/docker-compose.yml down -v --rmi local --remove-orphans
     ```
 
-<details>
-<summary><strong>Running resets without <code>just</code> (manual commands)</strong></summary>
-
-Remove orphaned containers only:
-
-```bash
-docker compose -f docker/docker-compose.yml down --remove-orphans
-```
-
-Full project data reset (containers, networks, and volumes):
-
-```bash
-docker compose -f docker/docker-compose.yml down -v --remove-orphans
-```
-
-Full project reset including locally built images:
-
-```bash
-docker compose -f docker/docker-compose.yml down -v --rmi local --remove-orphans
-```
-
-</details>
-
 !!! warning "Destructive project reset & host safety"
-    - Running `just docker::reset`, `just docker::reset-images`, or `down -v` permanently deletes this project's PostgreSQL databases, Qdrant collections, and cached Docling/Hugging Face model weights. Your next startup will re-download several gigabytes of models.
+    - Running `just docker::reset` or `down -v` permanently deletes this project's PostgreSQL databases, Qdrant collections, and cached Docling/Hugging Face model weights. Your next startup will re-download several gigabytes of models.
     - **Avoid global prune commands** (such as `docker system prune -a --volumes`, `just docker::prune-cache`, or `just docker::nuke`) if you work on other Docker projects on the same machine — those also clear the global Docker build cache across all projects. Stick to the project-scoped commands above unless you intentionally want a full Docker-wide wipe.
-
 
 ## Next Steps
 
