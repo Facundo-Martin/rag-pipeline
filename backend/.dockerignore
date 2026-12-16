@@ -2,6 +2,7 @@
 .git
 .gitignore
 .github/
+.opencode/
 .venv/
 __pycache__/
 *.pyc
@@ -9,8 +10,21 @@ __pycache__/
 *.pyd
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+*.egg-info/
+.cache/
 .coverage
 htmlcov
 .env
 .env.*
-README.md
+
+# Not needed inside the image; editing these must not invalidate `COPY . /app`
+*.md
+docs/
+site/
+just/
+justfile
+collections/
+docker/docker-compose.yml
+.dbml
+.dbml.dbdiagram

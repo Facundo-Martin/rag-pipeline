@@ -20,5 +20,12 @@
   ],
   "pylint.args": [
     "--disable=R0903" // Ignores "Too few public methods" for single-purpose infrastructure classes
-  ]
+  ],
+
+  // Zensical uses Python-Markdown, which needs 4-space nested lists and indented
+  // admonition bodies. Prettier reflows Markdown to 2-space lists and un-indents
+  // admonitions, so don't format Markdown on save.
+  "[markdown]": {
+    "editor.formatOnSave": false
+  }
 }

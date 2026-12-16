@@ -17,11 +17,27 @@ dependencies = [
     "prefect>=3.8.5",
     "pydantic>=2.13.4",
     "pydantic-settings>=2.15.0",
+    "scalar-fastapi>=1.13.2",
     "sqlalchemy[asyncio]>=2.0.52",
     "structlog>=26.1.0",
+    # torch/torchvision are pulled in by docling; they are declared here only so
+    # [tool.uv.sources] below can route them to the CPU-only index on Linux.
+    "torch>=2.14.0",
+    "torchvision>=0.29.0",
     "uvicorn-worker>=0.4.0",
     "zensical>=0.1.4",
 ]
+
+[tool.uv.sources]
+# Linux (Docker) gets CPU-only wheels: the default PyPI wheels drag in ~4 GB of
+# unused CUDA libraries (nvidia-*, triton). macOS keeps the regular PyPI wheels.
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.fastapi]
 entrypoint = "src.main:app"
@@ -36,6 +52,7 @@ extend-exclude = ["alembic/versions"]
 
 [dependency-groups]
 dev = [
+    "dekit-cli>=0.11.0",
     "httpx2>=2.10.0",
     "mypy>=2.3.1",
     "pylint>=4.1.2",

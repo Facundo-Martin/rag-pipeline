@@ -1,11 +1,22 @@
+# Explicit project name: without it Compose uses the directory name ("docker"), which
+# collides with any other repo that keeps its compose file in a docker/ directory.
+name: rag-pipeline
+
+# The app builds the shared dev image once; the Prefect worker reuses it (see below).
+# pull_policy: never stops Compose from trying to PULL the local-only tag from a registry
+# ("pull access denied" noise) — with a build section it builds when the image is missing.
+x-dev-build: &dev-build
+  context: ..
+  dockerfile: docker/Dockerfile.dev
+
 services:
   # ==========================================
   # 1. APPLICATION DOMAIN
   # ==========================================
   app:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile.dev
+    build: *dev-build
+    image: rag-pipeline-dev:latest
+    pull_policy: never
     # Automatically run migrations before starting the API
     command: >
       sh -c "alembic upgrade head &&
@@ -44,23 +55,32 @@ services:
       - PREFECT_SERVER_API_HOST=0.0.0.0
     ports:
       - "4200:4200" # Prefect UI
+    healthcheck:
+      # The image ships Python but not curl. Server start-up runs DB migrations, so allow a generous start_period.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4200/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
     depends_on:
       db-prefect:
         condition: service_healthy
 
   prefect-worker:
-    # Builds from the exact same Dockerfile as the API so it has Docling, ArXiv, etc.
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile.dev
+    # Same image as the API (Docling, ArXiv, etc.). It has no build section on purpose:
+    # the `app` service builds the shared `rag-pipeline-dev:latest` tag, so the image is
+    # built and exported ONCE per `up --build` instead of twice.
+    image: rag-pipeline-dev:latest
+    pull_policy: never
     command: >
       sh -c "prefect work-pool create arxiv-pool --type process || true
       && prefect worker start --pool arxiv-pool"
     volumes:
       - ../src:/app/src
-      # CRITICAL: Persists gigabytes of downloaded PyTorch models between restarts
-      - docling_model_cache:/root/.cache/docling/models
-      - huggingface_cache:/root/.cache/huggingface
+      # CRITICAL: Persists gigabytes of downloaded PyTorch models between restarts.
+      # The container runs as appuser (uid 1000); keep these in sync with HF_HOME/DOCLING_HOME in Dockerfile.dev.
+      - docling_model_cache:/home/appuser/.cache/docling
+      - huggingface_cache:/home/appuser/.cache/huggingface
     environment:
       - ENVIRONMENT=development
       - DATABASE_URL=postgresql+asyncpg://postgres:postgres@db-app:5432/app_db
@@ -69,13 +89,16 @@ services:
     depends_on:
       app:
         condition: service_started
+      # Without this, `work-pool create` races the server start-up and crashes with a connection error
+      prefect-server:
+        condition: service_healthy
 
   # ==========================================
   # 3. STORAGE & INFRASTRUCTURE
   # ==========================================
   db-app:
     image: postgres:16-alpine
-    restart: always
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -93,13 +116,17 @@ services:
 
   db-test:
     image: postgres:16-alpine
-    restart: always
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: app_db_test
     ports:
       - "5434:5432" # Mapped to 5434 to avoid collision with db-app
+    # Ephemeral: tests drop/create their schema on every run. tmpfs avoids leaking an
+    # anonymous volume each time the container is recreated.
+    tmpfs:
+      - /var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d app_db_test"]
       interval: 5s
@@ -108,7 +135,7 @@ services:
 
   db-prefect:
     image: postgres:16-alpine
-    restart: always
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -125,7 +152,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    restart: always
+    restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
@@ -133,20 +160,35 @@ services:
 
   qdrant:
     image: qdrant/qdrant:latest # Upgraded from v1.9.0
-    restart: always
+    restart: unless-stopped
     ports:
       - "6333:6333"
       - "6334:6334"
     volumes:
       - qdrant_data:/qdrant/storage
 
+  # ==========================================
+  # 4. DEV TOOLING
+  # ==========================================
+  dozzle:
+    # Web UI for live container logs at http://localhost:8080 (auth/actions/shells are off by default)
+    image: amir20/dozzle:v10
+    restart: unless-stopped
+    volumes:
+      # Read-only socket: Dozzle can read logs/status but cannot control containers
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - dozzle_data:/data
+    ports:
+      - "8080:8080"
+
 # ==========================================
-# 4. PERSISTENT VOLUMES
+# 5. PERSISTENT VOLUMES
 # ==========================================
 volumes:
   postgres_app_data:
   postgres_prefect_data:
   redis_data:
   qdrant_data:
+  dozzle_data:
   docling_model_cache:
   huggingface_cache:
